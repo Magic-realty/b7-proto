@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Прототип — Моя база недвижимости</title>
+<title>Аналитика</title>
 <style>
 :root{--bg:#0b0f15;--panel:#121923;--panel2:#18212e;--line:#243042;--text:#e8edf3;--mute:#8a97a8;--gold:#d6b16e;--gold2:#f0d49a;--green:#3fb950;--red:#f26b62;--orange:#f0a04b;--blue:#58a6ff}
 *{box-sizing:border-box}
@@ -342,7 +342,7 @@ function parseDesc(t){const s=t.toLowerCase(),o={};
 let ST={docs:{},contacts:{},cmp:[],hide:[],notes:[],ntext:{},rowc:{},repAdd:{}};
 try{const x=JSON.parse(localStorage.getItem('rebase')||'null');if(x)ST=Object.assign(ST,x)}catch(e){}
 ST.notes=ST.notes||[];ST.ntext=ST.ntext||{};ST.rcol=ST.rcol||{};delete ST.rowc;ST.repAdd=ST.repAdd||{};
-const save=()=>{try{localStorage.setItem('rebase',JSON.stringify(ST))}catch(e){}};
+const save=()=>{try{localStorage.setItem('rebase',JSON.stringify(ST))}catch(e){}if(window.FBSAVE)window.FBSAVE()};
 // пример заполненного контакта
 if(!ST.contacts[3])ST.contacts[3]={name:'Ирина',phone:'+7 9•• •••-••-12',torg:'Да, до 300 тыс',comment:'Звонить после 18:00. Продаёт, т.к. купили дом.'};
 
@@ -354,7 +354,9 @@ const hSnap=()=>JSON.stringify(HK.map(k=>S[k]===undefined?null:S[k]));
 function histRec(){if(!S.auth)return;const k=hSnap();if(HSKIP){HSKIP=false;return}const h=HT();if(h.l[h.p]===k)return;h.l=h.l.slice(0,h.p+1);h.l.push(k);if(h.l.length>100)h.l.shift();h.p=h.l.length-1;const b=document.querySelectorAll('[data-a=hback]'),f=document.querySelectorAll('[data-a=hfwd]');b.forEach(x=>x.disabled=!hCanB());f.forEach(x=>x.disabled=true)}
 function histGo(d){const h=HT(),p=h.p+d;if(p<0||p>=h.l.length)return false;h.p=p;const v=JSON.parse(h.l[p]),oldCx=S.mapCx,oldR=S.mapR;HK.forEach((k,i)=>{S[k]=v[i]===null&&k==='mstack'?[]:v[i]});if(S.mapCx!==oldCx||S.mapR!==oldR)MV=null;S.mapRO=false;HSKIP=true;render();scrollTo(0,0);return true}
 let S={quota:17,svcO:false,svcC:false,meet:null,nTab:'my',mapCx:null,mapR:5,mapLayer:'base',mapFrom:null,prevView:'home',repT:'sold',mstack:[],calc:null,pv:null,aR:-1,aRA:false,aB:-1,aBA:false,agq:'',atileT:{},agt:null,arooms:-1,showAct:false,showSold:false,tileT:{},gt:null,chartRA:false,chartBA:false,chartB:-1,f:{},colsOpen:false,gq:'',ph:null,chartR:1,own:false,hot:false,auth:false,view:'home',cx:null,rooms:null,flt:'active',sort:{k:'pub',dir:-1},modal:null,tab:'obj',present:false,upd:'сегодня, 07:00 (по расписанию)'};
+const FBH=/\.web\.app$|\.firebaseapp\.com$/.test(location.hostname); // рабочий сайт на Firebase Hosting: вход только через Google
 try{S.auth=sessionStorage.getItem('rb_auth')==='1'}catch(e){}
+if(FBH){S.auth=false;S.fbWait=true}
 
 
 const FINS=['Без ремонта','Косметический','Евро','Дизайнерский','Без отделки','Предчистовая (white box)','Чистовая от застройщика','Не указан'];
@@ -870,9 +872,10 @@ const app=document.getElementById('app');
 function render(){L=(S.modal?LNB.some(x=>x.id===S.modal):S.mkt==='nb')?LNB:LSEC;if(L===LNB&&S.fin&&!S.modal)L=LNB.filter(x=>finG(x)===S.fin);if(S.view==='map'&&!S.modal){const mm=S.mapMkt||'sec';L=mm==='nb'?LNB:mm==='both'?[...LSEC,...LNB]:LSEC}{const tp=document.getElementById('tip');if(tp)tp.remove()}const _ov=document.querySelector('.ov'),_st=_ov?_ov.scrollTop:0,_key=S._mk,_nk=S.modal?S.modal+'|'+S.tab:'';S._mk=_nk;try{render0()}finally{drawDlg();histRec();if(S.view==='map'&&S.mapCx)mountMap();const ov=document.querySelector('.ov');if(ov){if(S._toRep){S._toRep=false;const h=document.getElementById('rep-tables');if(h)h.scrollIntoView()}else if(_key===_nk)ov.scrollTop=_st}}}
 function render0(){
  document.body.classList.toggle('present',S.present);
- if(!S.auth){app.innerHTML=`<div class="login"><form class="lbox" id="lf"><div class="brand" style="margin:0">◆ Моя база</div><div class="sub" style="margin:6px 0 0">Закрытый доступ</div><input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autofocus><button class="btn gold" style="width:100%">Войти</button><div class="note">Прототип: PIN <b>1234</b>. В рабочей версии — вход только через ваш Google-аккаунт + двухфакторная защита.</div></form></div>`;return}
+ if(!S.auth&&FBH){app.innerHTML=`<div class="login"><div class="lbox"><div class="brand" style="margin:0">◆ Аналитика</div><div class="sub" style="margin:6px 0 14px">Закрытый доступ</div>${S.fbWait?'<div class="note">Проверяем вход…</div>':`<button class="btn gold" style="width:100%" data-a="glogin">Войти через Google</button>${S.fbMsg?`<div class="note" style="color:var(--red)">${esc(S.fbMsg)}</div>`:''}<div class="note">Доступ только для владельца базы. Вход через ваш Google-аккаунт с двухэтапной проверкой.</div>`}</div></div>`;return}
+ if(!S.auth){app.innerHTML=`<div class="login"><form class="lbox" id="lf"><div class="brand" style="margin:0">◆ Аналитика</div><div class="sub" style="margin:6px 0 0">Закрытый доступ</div><input id="pin" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="off" autofocus><button class="btn gold" style="width:100%">Войти</button><div class="note">Введите PIN.</div></form></div>`;return}
  const nav=(v,t)=>`<button class="nav ${TABOF(S.view)===v?'on':''}" data-a="go" data-v="${v}">${t}</button>`;
- app.innerHTML=`<header><div class="hist"><button class="hb" data-a="hback" title="Назад" ${hCanB()?'':'disabled'}>‹</button><button class="hb" data-a="hfwd" title="Вперёд" ${hCanF()?'':'disabled'}>›</button></div><div class="brand">◆ Моя база<small>аналитика рынка</small></div><div class="navs">${nav('home','Жилые комплексы')}${nav('arch','Архив и аналитика')}${nav('nb','Новостройки')}${nav('nba','Новостройки · архив')}${nav('notes','Заметки ('+ST.notes.length+')')}${nav('cmp','Сравнение ('+ST.cmp.length+')')}${nav('map','Карты')}${nav('unr','Неразобранное'+unrBadge())}</div><div class="sp"></div><span class="upd hide-p">Обновлено: ${S.upd}</span><div class="rdd hide-p"><button class="btn" data-a="svc" title="Служебное меню">⋯</button>${S.svcO?`<div class="rmenu" style="right:0;left:auto;min-width:300px;padding:12px">${S.svcC?`<div style="font-size:13px;margin-bottom:8px">Запустить внеочередную выгрузку? Спишется <b>1 выгрузка</b> из лимита парсера.</div><div style="display:flex;gap:8px"><button class="btn gold" data-a="refresh">Да, обновить</button><button class="btn" data-a="svcn">Отмена</button></div>`:`<button data-a="svcc">⟳ Обновить данные сейчас</button><div class="note" style="margin:6px 12px 2px">Данные обновляются сами каждое утро в 7:00. Осталось <b>${S.quota} из 20</b> выгрузок в этом месяце (демо).</div>`}</div>`:''}</div><button class="btn ${S.present?'on':''}" data-a="present">${S.present?'👁<span class="lbl"> Режим показа:</span> ВКЛ':'👁<span class="lbl"> Режим показа</span>'}</button></header><main>${S.present?'':'<div class="demo">Прототип на демо-данных: цифры сгенерированы для примера. Ссылки на ЦИАН/Авито отключены.</div>'}${({map:vMaps,home:vHome,cx:vCx,grp:vGrp,sum:vSum,arch:vArch,acx:vACx,nb:vHome,nba:vArch,unr:vUnr,agrp:vAGrp,notes:vNotes,cmp:vCmp})[S.view]()}</main>${S.modal?vModal():''}${S.meet?vMeet():''}`;
+ app.innerHTML=`<header><div class="hist"><button class="hb" data-a="hback" title="Назад" ${hCanB()?'':'disabled'}>‹</button><button class="hb" data-a="hfwd" title="Вперёд" ${hCanF()?'':'disabled'}>›</button></div><div class="brand">◆ Аналитика<small>рынок недвижимости</small></div><div class="navs">${nav('home','Жилые комплексы')}${nav('arch','Архив и аналитика')}${nav('nb','Новостройки')}${nav('nba','Новостройки · архив')}${nav('notes','Заметки ('+ST.notes.length+')')}${nav('cmp','Сравнение ('+ST.cmp.length+')')}${nav('map','Карты')}${nav('unr','Неразобранное'+unrBadge())}</div><div class="sp"></div><span class="upd hide-p">Обновлено: ${S.upd}</span><div class="rdd hide-p"><button class="btn" data-a="svc" title="Служебное меню">⋯</button>${S.svcO?`<div class="rmenu" style="right:0;left:auto;min-width:300px;padding:12px">${S.svcC?`<div style="font-size:13px;margin-bottom:8px">Запустить внеочередную выгрузку? Спишется <b>1 выгрузка</b> из лимита парсера.</div><div style="display:flex;gap:8px"><button class="btn gold" data-a="refresh">Да, обновить</button><button class="btn" data-a="svcn">Отмена</button></div>`:`<button data-a="svcc">⟳ Обновить данные сейчас</button>${FBH?'<button data-a="glogout">⎋ Выйти из аккаунта</button>':''}<div class="note" style="margin:6px 12px 2px">Данные обновляются сами каждое утро в 7:00. Осталось <b>${S.quota} из 20</b> выгрузок в этом месяце (демо).</div>`}</div>`:''}</div><button class="btn ${S.present?'on':''}" data-a="present">${S.present?'👁<span class="lbl"> Режим показа:</span> ВКЛ':'👁<span class="lbl"> Режим показа</span>'}</button></header><main>${S.present?'':'<div class="demo">Прототип на демо-данных: цифры сгенерированы для примера. Ссылки на ЦИАН/Авито отключены.</div>'}${({map:vMaps,home:vHome,cx:vCx,grp:vGrp,sum:vSum,arch:vArch,acx:vACx,nb:vHome,nba:vArch,unr:vUnr,agrp:vAGrp,notes:vNotes,cmp:vCmp})[S.view]()}</main>${S.modal?vModal():''}${S.meet?vMeet():''}`;
 }
 const DEVS={sc:["Донстрой", "бюро «Остоженка»"],pp:["Optima Development", "Dyer (Филип Болл) и Raboni Architetti"],pc:["?Forma (ПИК) — по данным 2022 г.; в объявлениях 2026 г. указан «Страна Девелопмент»", "?нет данных"],lvl:["Донстрой", "APEX project bureau; мастер-план — LDA Design и UHA London"],syd:["ГК ФСК", "GENPRO"],ogn:["Донстрой", "?нет данных (мастер-план района — LDA Design и UHA London)"],fil:["MR Group", "?нет данных (бизнес-центр — SPEECH)"],ost:["Донстрой", "LDA Design (концепция); большинство корпусов — UNK (Юлий Борисов)"],smv:["Донстрой", "LDA Design + UHA London"],tat:["Донстрой", "?APEX (в одном источнике — Скуратов)"],nch:["Донстрой", "Генпро (Олег Богдан, Дмитрий Сухов); входные группы — Blank Architects"],sub:["Донстрой", "UNK project"],rek:["Донстрой", "LDA Design + UHA London (автор — Павел Андреев)"],lpr:["Level Group", "бюро «Остоженка»"],lzv:["Level Group", "?студия Станислава Михаловского"],lyu:["Level Group", "SPEECH (концепция)"],fg2:["MR Group", "SPEECH"],car:["Coalco + MR Group (fee-девелопер), ВТБ", "SPEECH (Сергей Чобан, Сергей Кузнецов, Членов)"],fsc:["MR Group", "1-я очередь: SPEECH (квартал) + ADM (2 башни); 2-я очередь — ADM"],hid:["MR Group (инвестор — «Доминанта»)", "ADM"],fam:["MR Group", "ADM"],cbay:["MR Group", "?Иван Греков (KAMEN); квартал North — Kleinewelt Architekten; остальные кварталы"],slv:["MR Group + ВЭБ.РФ", "1-я очередь — Dyer; 2-я — Studio Jahn (Хельмут Ян) + Nikken Sekkei"],joi:["MR Group", "Genpro"],set:["MR Group", "SPEECH"],veer:["MR Group", "SPEECH (Сергей Чобан), 1-я очередь"],mys:["MR Group", "Генпро (дома); Zrobim (таунхаусы, коттеджи)"],c5:["MR Group", "ADM"],one:["MR Group", "?Сергей Кузнецов + Генпро (Дмитрий Сухов)"],rih:["ГК ФСК", "Atrium"],amb:["ГК ФСК", "мастерская Алексея Ильина (Project 2018)"],sim:["ГК ФСК", "ARIADA architects"],sdp:["ГК ФСК", "Artel (Ким Ен Гир)"],din:["Sezar Group", "собственное архбюро Sezar Group"],czs:["Sezar Group", "ASADOV"],czb:["Sezar Group", "ADM"],czk:["Sezar Group", "MARKS GROUP (концепция) + АИ-Архитектс (фасады)"],soul:["Forma (ПИК)", "SimpsonHaugh"],mom:["Forma", "Kamen Architects (1-я башня)"],ptl:["Forma", "De Architekten CIE"],ind:["Forma", "SAGA"],pave:["Forma", "MAYAK Architects"],lnr:["Интеко", "БРТ РУС (Хади Тегерани)"],lft:["Sminex", "Цимайло Ляшенко и Партнёры"],oko:["Capital Group", "SOM (Skidmore, Owings & Merrill)"],cap:["Capital Group", "Sergey Skuratov Architects"],dsp:["Capital Group", "Сергей Скуратов"],mst:["Capital Group", "GAFA"],hdl:["Кортрос", "бюро «Остоженка»"],ult:["Кортрос", "?GAFA (3 источника) или ADM (2 источника)"],vzh:["КРОСТ", "Марк Фельдман (Моспроект-2, мастерская №3)"],wel:["КРОСТ", "А-Проект (Юлия Солдатенкова) + Paul de Vroom"],neva:["Renaissance Development", "HOK + SPEECH (+FXFOWLE)"],lku:["ГК Пионер", "ADM"],emo:["ГК «Основа»", "KAMEN"],only:["Central Properties", "?Architects & Planners (Нидерланды); планировки — UNK project"],aur:["Страна Девелопмент", "APEX (Елена Струговец)"],zor:["St Michael", "?Apex (офиц. сайт) или «Проектная мастерская R3» (старый форум)"],indi:["Группа Аквилон", "бюро «Остоженка»"],mpt:["Волей Гранд (ВТБ) → Галс-Девелопмент", "Группа АБВ (Никита Бирюков)"],myt:["?ГК МИЦ (с окт. 2023 — под управлением «Самолета»)", "?GA-FA (GAFA)"],ber:["Главстрой", "KAMEN (Иван Греков); в концепции — MLA+, Kleinewelt и др."],ber2:["Главстрой", "KAMEN Architects"],hout:["Dominanta", "KAMEN ARCHITECTS"],dau:["ГК «Сумма Элементов» (+ Capital Group — инвестпартнёр)", "SPEECH (Борис Уборевич-Боровский)"],shl:["Мосреалстрой (холдинг Мосинжпроект)", "SPEECH; лобби — Balcon, двор — UTRO"],rod:["Группа Родина", "UNK project"],zpt:["ПИК (выкупил у «Шатер Девелопмент» в 2018)", "SPEECH (1-я очередь) + ADM + ТПО «Резерв»"],ahd:["VOS'HOD", "Цимайло, Ляшенко и Партнёры"],gfl:["GRANARD (АО «СЗ «ГРАНАРД»)", "WALL (бюро «Валл»)"]};
 const devLine=c=>{const d=DEVS[c.id];if(!d)return'';const f=v=>v.startsWith('?')?`${esc(v.slice(1))} <span class="tag t-o">уточнить</span>`:`<b>${esc(v)}</b>`;return`<div class="sub" style="margin:-4px 0 12px">Застройщик: ${f(d[0])} · Архитектура: ${f(d[1])}</div>`};
@@ -1250,6 +1253,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
  else if(a==='mapadd'){const l=LA.find(x=>x.id===+v);S.prR=l.rooms;S.prA=l.apt?1:0;S.prevView=S.view;S.mapFrom=l.id;S.mapCx=l.cx;S.view='map';S.modal=null;S.mstack=[];scrollTo(0,0)}
  else if(a==='repfix'){ST.repFix=ST.repFix||{};t.dataset.n?ST.repFix[v]=t.dataset.n:delete ST.repFix[v];save();if(S.calc)S.calc._rec=null;toast(t.dataset.n?'Группа сравнения изменена':'Группа — как в объявлении')}
  else if(a==='unr'){const p=UNR.find(x=>x.k===v),h=t.dataset.h;ST.unr=ST.unr||{};ST.unr[v]=h;if(h!=='later')unrApply(p,h);save();toast(h==='one'?'Склеено: одна квартира':h==='two'?'Добавлены как две разные квартиры':'Отложено — осталось в «Неразобранном»')}
+ else if(a==='glogin'){if(window.FB)window.FB.login().catch(e=>{S.fbMsg='Вход не выполнен: '+(e.code||e.message);render()});return}
+ else if(a==='glogout'){if(window.FB&&confirm('Выйти из аккаунта на этом устройстве?'))window.FB.logout();return}
  else if(a==='unrback'){const p=UNR.find(x=>x.k===v);unrUndo(p);delete ST.unr[v];save();toast('Пара возвращена в «Неразобранное»')}
  else if(a==='unrgo'){e.stopPropagation();const cur=TABOF(S.view);TABST[cur]={st:tSnap(),y:scrollY};S.view='unr';S.unrCx=v;S.modal=null;S.mstack=[];S.mkt='sec';S._ry=0}
  else if(a==='unrall'){S.unrCx=null}
@@ -1292,7 +1297,8 @@ document.addEventListener('keyup',e=>{const t=e.target;if(e.key==='Enter'&&(t.da
 // подсказки на графиках
 document.addEventListener('mousemove',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');let tp=document.getElementById('tip');if(!t){if(tp)tp.remove();return}if(!tp){tp=document.createElement('div');tp.id='tip';document.body.appendChild(tp)}const tv=t.dataset.tip;if(tv.includes('\t'))tp.innerHTML=tv.split('\n').map(r=>{const[a,b]=r.split('\t');return`<div class="tr"><span>${esc(a)}</span><b>${esc(b??'')}</b></div>`}).join('');else tp.textContent=tv;tp.style.left=Math.min(e.clientX+14,innerWidth-260)+'px';tp.style.top=(e.clientY+14)+'px'});
 document.addEventListener('input',e=>{if(e.target.dataset.note){ST.ntext[e.target.dataset.note]=e.target.value;save();return}const f=e.target.dataset.f;if(!f)return;const id=e.target.dataset.id,k=e.target.dataset.k;ST[f][id]=ST[f][id]||{};ST[f][id][k]=e.target.value;save()});
-document.addEventListener('submit',e=>{e.preventDefault();if(document.getElementById('pin').value==='1234'){S.auth=true;try{sessionStorage.setItem('rb_auth','1')}catch(x){}render()}else toast('Неверный PIN')});
+const pinH=v=>{let h=0x811c9dc5;for(const b of new TextEncoder().encode('rb:'+v)){h^=b;h=Math.imul(h,0x01000193)>>>0}return h};
+document.addEventListener('submit',e=>{e.preventDefault();if(pinH(document.getElementById('pin').value)===2147810444){S.auth=true;try{sessionStorage.setItem('rb_auth','1')}catch(x){}render()}else toast('Неверный PIN')});
 document.addEventListener('keydown',e=>{if(S.meet&&!e.target.closest('input')){if(e.key==='ArrowRight'&&S.meet.i<4){S.meet.i++;render();return}if(e.key==='ArrowLeft'&&S.meet.i>0){S.meet.i--;render();return}if(e.key==='Escape'){S.meet=null;render();return}}if(e.key==='Escape'){if(S.ph!=null)S.ph=null;else S.modal=null;render()}});
 
 // ===== Жест трекпада Mac: свайп двумя пальцами влево/вправо = назад/вперёд (на «Встрече» — листы) =====
@@ -1303,6 +1309,36 @@ document.addEventListener('keydown',e=>{if(S.meet&&!e.target.closest('input')){i
   const dir=acc<0?-1:1;ind.textContent=dir<0?'‹ Назад':'Вперёд ›';ind.className='on '+(dir<0?'l':'r');
   if(Math.abs(acc)>160){acc=0;cool=Date.now()+650;ind.className='';if(S.meet){const ni=S.meet.i+dir;if(ni>=0&&ni<=4){S.meet.i=ni;render()}}else if(!histGo(dir))toast(dir<0?'Это первый экран в этой вкладке':'Дальше вперёд некуда')}},{passive:false})})();
 userBoot();userObjBoot();unrBoot();render();
+</script>
+<script type="module">
+// ===== Рабочий сайт (Firebase Hosting): вход Google + хранение личных пометок в облаке Firestore =====
+if(FBH){
+ const V='11.0.2',G='https://www.gstatic.com/firebasejs/'+V+'/';
+ const ALLOW='01ivannikov@gmail.com';
+ try{
+  const [{initializeApp},{getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut,browserLocalPersistence,setPersistence},{getFirestore,doc,getDoc,setDoc}]=await Promise.all([import(G+'firebase-app.js'),import(G+'firebase-auth.js'),import(G+'firebase-firestore.js')]);
+  const cfg=await (await fetch('/__/firebase/init.json')).json();
+  const fa=initializeApp(cfg),auth=getAuth(fa),db=getFirestore(fa);
+  await setPersistence(auth,browserLocalPersistence);
+  window.FB={login:()=>signInWithPopup(auth,new GoogleAuthProvider()),logout:()=>signOut(auth)};
+  let ref=null,t=null;
+  // Контакты собственников (персональные данные) в облако НЕ отправляем — до решения по 152-ФЗ они хранятся только в этом браузере.
+  const pack=()=>{const c={...ST};delete c.contacts;return JSON.stringify(c)};
+  window.FBSAVE=()=>{if(!ref)return;clearTimeout(t);t=setTimeout(()=>setDoc(ref,{st:pack(),at:Date.now()}).catch(()=>toast('Не удалось сохранить в облако — проверьте интернет')),1200)};
+  onAuthStateChanged(auth,async u=>{
+   if(!u){S.auth=false;S.fbWait=false;render();return}
+   if(u.email!==ALLOW||!u.emailVerified){S.fbMsg='Аккаунт '+u.email+' не имеет доступа к этой базе.';await signOut(auth);return}
+   ref=doc(db,'state','main');
+   try{
+    const snap=await getDoc(ref);
+    if(snap.exists()){const cloud=JSON.parse(snap.data().st||'{}');cloud.contacts=ST.contacts||{};const cs=JSON.stringify(cloud),loc=localStorage.getItem('rebase');
+     if(cs!==loc&&sessionStorage.getItem('rb_sync')!==String(snap.data().at)){localStorage.setItem('rebase',cs);sessionStorage.setItem('rb_sync',String(snap.data().at));location.reload();return}}
+    else window.FBSAVE();
+   }catch(e){toast('Облако недоступно: '+(e.code||e.message))}
+   S.auth=true;S.fbWait=false;render();
+  });
+ }catch(e){S.fbWait=false;S.fbMsg='Не удалось подключиться к Firebase: '+e.message;render()}
+}
 </script>
 </body>
 </html>
